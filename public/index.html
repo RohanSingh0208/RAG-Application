@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NotebookLM RAG — Upload documents and have AI-powered conversations grounded in your content.">
+  <title>NotebookLM RAG — Document Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header-left">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#grad1)" opacity="0.9"/>
+              <path d="M2 17L12 22L22 17" stroke="url(#grad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="url(#grad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="grad1" x1="2" y1="2" x2="22" y2="12">
+                  <stop stop-color="#818cf8"/>
+                  <stop offset="1" stop-color="#c084fc"/>
+                </linearGradient>
+                <linearGradient id="grad2" x1="2" y1="12" x2="22" y2="22">
+                  <stop stop-color="#818cf8"/>
+                  <stop offset="1" stop-color="#c084fc"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1>NotebookLM <span class="logo-accent">RAG</span></h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="doc-indicator" id="docIndicator">
+          <span class="indicator-dot"></span>
+          <span class="indicator-text">No document loaded</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- Upload Panel (Initial State) -->
+      <section class="upload-panel" id="uploadPanel">
+        <div class="upload-content">
+          <div class="upload-icon-wrapper">
+            <div class="upload-icon-glow"></div>
+            <svg class="upload-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="14 2 14 8 20 8" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="18" x2="12" y2="12" stroke-linecap="round"/>
+              <polyline points="9 15 12 12 15 15" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h2 class="upload-title">Upload Your Document</h2>
+          <p class="upload-subtitle">Drop a PDF or text file to start a conversation with your document</p>
+
+          <div class="upload-dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".pdf,.txt,.md,.text" hidden>
+            <div class="dropzone-content">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="17 8 12 3 7 8" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="12" y1="3" x2="12" y2="15" stroke-linecap="round"/>
+              </svg>
+              <p>Drag & drop your file here</p>
+              <span class="dropzone-divider">or</span>
+              <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+              <span class="dropzone-hint">PDF, TXT, MD — up to 20MB</span>
+            </div>
+          </div>
+
+          <!-- Upload Progress -->
+          <div class="upload-progress hidden" id="uploadProgress">
+            <div class="progress-info">
+              <span class="progress-filename" id="progressFilename"></span>
+              <span class="progress-status" id="progressStatus">Processing...</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p class="progress-detail" id="progressDetail">Parsing document...</p>
+          </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features">
+          <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>Smart Retrieval</h3>
+            <p>Semantic search finds the most relevant sections of your document</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Grounded Answers</h3>
+            <p>Responses come from your document — not AI hallucinations</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Source Citations</h3>
+            <p>Every answer includes references to specific pages and sections</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chat Panel (After Upload) -->
+      <section class="chat-panel hidden" id="chatPanel">
+        <!-- Document Info Bar -->
+        <div class="doc-info-bar" id="docInfoBar">
+          <div class="doc-info-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <span class="doc-name" id="docName"></span>
+            <span class="doc-meta" id="docMeta"></span>
+          </div>
+          <div class="doc-info-right">
+            <button class="btn btn-ghost" id="newDocBtn" title="Upload new document">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              New Document
+            </button>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages">
+          <div class="welcome-message" id="welcomeMessage">
+            <div class="welcome-icon">💬</div>
+            <h3>Ready to chat!</h3>
+            <p>Ask any question about your document and I'll find the answer from its content.</p>
+            <div class="suggested-questions" id="suggestedQuestions">
+              <p class="suggested-label">Try asking:</p>
+              <button class="suggested-btn" data-question="What is the main topic of this document?">What is the main topic?</button>
+              <button class="suggested-btn" data-question="Can you summarize the key points?">Summarize the key points</button>
+              <button class="suggested-btn" data-question="What are the main conclusions or takeaways?">Main conclusions?</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="chat-input-container" id="chatInputContainer">
+          <div class="chat-input-wrapper">
+            <textarea
+              class="chat-input"
+              id="chatInput"
+              placeholder="Ask a question about your document..."
+              rows="1"
+              maxlength="2000"
+            ></textarea>
+            <button class="send-btn" id="sendBtn" disabled title="Send message">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <p class="input-hint">Answers are grounded in your document. Press Enter to send.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
